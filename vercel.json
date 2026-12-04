@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "pip3 install pygbag==0.9.3",
-  "buildCommand": "python3 -m pygbag --build game",
+  "installCommand": "python3 -m venv .venv && .venv/bin/pip install pygbag==0.9.3 || pip3 install --break-system-packages pygbag==0.9.3",
+  "buildCommand": ".venv/bin/python -m pygbag --build game || python3 -m pygbag --build game",
   "outputDirectory": "game/build/web"
 }
