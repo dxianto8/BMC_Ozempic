@@ -33,24 +33,25 @@ The web version is the same Python code, compiled for the browser with
 [pygbag](https://pypi.org/project/pygbag/) (Python running on WebAssembly).
 Its runtime loads from pygame-web.github.io when the page opens.
 
-**Option A: let Vercel build it.** Push this folder to GitHub and import it in
-Vercel. `vercel.json` installs pygbag, runs the build, and serves
-`game/build/web`. No settings to change.
+The compiled game is committed in `public/`, and Vercel just serves that
+folder (see `vercel.json`). Import the repo in Vercel and deploy. There are no
+settings to change.
 
-**Option B: build on your computer, upload the result.**
+**After you change anything in `game/`**, rebuild and commit `public/`:
 
 ```bash
-pip install pygbag==0.9.3
-python -m pygbag --build game
-npx vercel deploy game/build/web --prod
+./build.sh
+git add public && git commit -m "Rebuild web version" && git push
 ```
 
-Test the web build locally first with `python -m pygbag game`, then open
+Test the web build locally with `python -m pygbag game`, then open
 http://localhost:8000.
 
 ## Files
 
 - `game/main.py`: engine, dialog system, all scenes and worlds
 - `game/art.py`: palette and every sprite, drawn in code (no image files)
-- `vercel.json`: Vercel build settings
+- `public/`: the compiled web version that Vercel serves
+- `build.sh`: rebuilds `public/` from `game/`
+- `vercel.json`: tells Vercel to serve `public/` as-is
 - `web-classic/index.html`: the earlier one-page HTML version
