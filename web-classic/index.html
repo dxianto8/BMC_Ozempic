@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Semaglutide Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful arcade host, short punchy prompts, every fact earned by a tap
+   IDEA: a cartridge game where you ARE the hormone, four worlds, one per presenter
+   PICTURE: a big live play-field per level: receptor dock, cAMP popper, bloodstream runner, trial guesser
+   COLOUR and TYPE: cobalt field, white console, sunny yellow for wins, coral for DPP-4; Fredoka + Nunito
+   LAYOUT: HUD bar, console with play-field left and prompt panel right; stacks under 760px */
+:root{color-scheme:light dark;--bg:light-dark(#2f5bff,#0d1747);--bg2:light-dark(#2550f0,#0a123a);--card:light-dark(#fff,#17225c);--ink:light-dark(#141a33,#f3f5ff);--mute:light-dark(#5b6385,#aab3dd);--line:light-dark(#e1e6f8,#2b3982);--soft:light-dark(#eef2ff,#1e2b70);--glp:light-dark(#2f5bff,#7a95ff);--y:#ffd23f;--red:#ff5a5f;--rec:#7c5cff;--gs:#1fbf75;--alb:#ff9f1c;--plasma:light-dark(#ffe9ea,#2a1236);--ease:cubic-bezier(.25,1.3,.5,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 1px 1px,rgb(255 255 255/.13) 1.5px,transparent 0) 0 0/26px 26px,var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.f{font-family:Fredoka,Nunito,sans-serif;font-weight:600;letter-spacing:-.01em}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--y);outline-offset:3px}
+.hud{display:flex;align-items:center;gap:12px;flex-wrap:wrap;max-width:1180px;margin:0 auto;padding:16px max(4vw,14px) 12px;color:#fff}
+.hud .logo{font:700 22px Fredoka,sans-serif;margin-right:auto;display:flex;align-items:center;gap:8px;background:none;border:0;padding:0;color:#fff}
+.chip{display:inline-flex;align-items:center;gap:6px;background:rgb(255 255 255/.16);border-radius:999px;padding:6px 14px;font-weight:800;white-space:nowrap}
+.chip.score b{min-width:3ch;text-align:right;display:inline-block}
+.bump{animation:bump .4s var(--ease)}@keyframes bump{50%{transform:scale(1.25)}}
+.hud button.chip{border:0;min-height:40px}
+.badges{display:flex;gap:6px}.badges i{width:18px;height:18px;border-radius:50%;border:2px solid rgb(255 255 255/.6)}.badges i.on{border-color:#fff;box-shadow:0 0 0 3px rgb(255 255 255/.25)}
+.box{max-width:1180px;margin:0 auto;padding:0 max(4vw,14px)}
+.console{background:var(--card);border-radius:30px;box-shadow:0 6px 0 var(--bg2),0 30px 60px rgb(0 0 0/.25);padding:clamp(16px,2.6vw,28px);min-height:min(640px,calc(100vh - 140px))}
+footer{max-width:1180px;margin:0 auto;padding:22px max(4vw,14px) 40px;color:rgb(255 255 255/.85);font-size:14px;text-align:center}
+.big{border:0;background:var(--y);color:#141a33;font:700 20px Fredoka,sans-serif;padding:14px 34px;border-radius:999px;box-shadow:0 5px 0 #d9a800;transition:transform .2s}
+.big:hover{transform:translateY(-2px)}.big:active{transform:translateY(3px);box-shadow:0 2px 0 #d9a800}
+.go{align-self:flex-start;border:0;background:var(--ink);color:var(--card);font:600 17px Fredoka,sans-serif;padding:11px 24px;border-radius:999px;margin-top:12px;min-height:44px}
+/* title */
+.title{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:center;min-height:540px}
+.title h1{font-size:clamp(44px,6.4vw,76px);line-height:1;margin:0 0 14px;font-weight:700}
+.title p{font-size:18px;color:var(--mute);max-width:46ch;margin:0 0 24px}
+.title small{display:block;margin-top:18px;color:var(--mute);font-size:14px}
+.hero{width:100%;height:auto;display:block}
+.bob{animation:bob 3s ease-in-out infinite}.bob2{animation:bob 3.6s ease-in-out .6s infinite}@keyframes bob{50%{transform:translateY(-10px)}}
+/* map */
+.maph{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.maph h2{font-size:clamp(30px,4vw,44px);margin:0;line-height:1.05}.maph p{margin:4px 0 0;color:var(--mute)}
+.worlds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.world{all:unset;box-sizing:border-box;cursor:pointer;background:var(--soft);border-radius:24px;padding:18px;display:grid;gap:6px;align-content:start;position:relative;transition:transform .3s var(--ease);border-bottom:6px solid var(--c)}
+.world:hover{transform:translateY(-5px) rotate(-.6deg)}.world:focus-visible{outline:3px solid var(--y)}
+.world svg{width:100%;height:120px;border-radius:16px;background:var(--card)}
+.world .n{font:600 14px Fredoka,sans-serif;color:var(--c)}
+.world strong{font:600 21px/1.15 Fredoka,sans-serif}.world small{color:var(--mute);font-size:14px}
+.world .st{position:absolute;top:12px;right:12px;background:var(--y);color:#141a33;border-radius:999px;padding:2px 10px;font-weight:800;font-size:13px}
+.mapfoot{margin-top:22px;display:flex;justify-content:center}
+/* level */
+.lvtop{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.back{border:0;background:var(--soft);border-radius:999px;padding:8px 16px;font-weight:800;min-height:44px}
+.lvtop h2{font-size:clamp(24px,3.2vw,36px);margin:0;line-height:1.1}
+.tag{font:600 14px Fredoka,sans-serif;color:#fff;background:var(--c);border-radius:999px;padding:4px 12px;white-space:nowrap}
+.dots{margin-left:auto;display:flex;gap:6px}.dots i{width:12px;height:12px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--c)}.dots i.cur{background:var(--y)}
+.stage{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr);gap:22px}
+.art{position:relative;background:var(--soft);border-radius:24px;overflow:hidden;min-height:440px}
+.art>canvas{touch-action:none}.art>svg,.art>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.side{display:flex;flex-direction:column;gap:6px;align-self:center}
+.q{font:600 22px/1.25 Fredoka,sans-serif;margin:0 0 8px}
+.side p{margin:0 0 8px}
+.opts{display:grid;gap:10px}
+.opt{border:2px solid var(--line);background:var(--card);border-radius:16px;padding:12px 16px;text-align:left;font-weight:700;min-height:48px;transition:transform .25s var(--ease),border-color .2s,background .2s}
+.opt:hover:not(:disabled){border-color:var(--c);transform:translateX(4px)}
+.opt.ok{background:var(--gs);border-color:var(--gs);color:#fff}.opt.no{border-color:var(--red);color:var(--red);opacity:.7;animation:shake .4s}
+.opt.pick{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--card))}
+.opt:disabled{cursor:default}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fb{min-height:24px}.fb p{margin:10px 0 0}
+cite{font-style:normal;color:var(--mute);font-size:14px;display:block;margin-top:4px}
+.slots{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px;counter-reset:s}
+.slots li{counter-increment:s;border:2px dashed var(--line);border-radius:12px;padding:8px 12px;color:var(--mute);font-weight:700}
+.slots li::before{content:counter(s) ". "}.slots li.f{border-style:solid;border-color:var(--gs);color:var(--ink)}
+.float{position:fixed;z-index:50;pointer-events:none;font:700 22px Fredoka,sans-serif;color:var(--y);-webkit-text-stroke:1px #141a33;animation:up 1s ease-out forwards}
+@keyframes up{to{transform:translateY(-60px);opacity:0}}
+/* svg bits */
+svg text{font:600 16px Fredoka,Nunito,sans-serif;fill:var(--ink)}
+svg .lab{fill:var(--mute);font-weight:500;font-size:14px}svg .wt{fill:#fff}
+.head{fill:light-dark(#c9d1f0,#3b4a95)}.tail{stroke:light-dark(#e2e7fa,#25326f);stroke-width:5}
+.mv{transition:transform 1.1s var(--ease),opacity .8s;transform-box:fill-box}
+.tap{cursor:pointer}.tap:focus{outline:none}.tap .ring{fill:none;stroke:var(--y);stroke-width:4;transform-box:fill-box;transform-origin:center;animation:ring 1.4s ease-out infinite}
+@keyframes ring{0%{transform:scale(.7);opacity:1}100%{transform:scale(1.6);opacity:0}}
+#dock #pep{transform:translate(-190px,-160px)}#dock[data-p="1"] #pep{transform:translate(20px,-92px)}#dock[data-p="2"] #pep,#dock[data-p="3"] #pep{transform:none}
+#dock #gsp{transform:translateY(120px);opacity:0}#dock[data-p="3"] #gsp{transform:none;opacity:1}
+#tm6{transform-origin:50% 0}#dock[data-p="3"] #tm6{transform:rotate(-14deg)}
+#dock[data-p="1"] #ecd,#dock[data-p="2"] #ecd{transform:rotate(-8deg)}
+.atp{position:absolute;width:54px;height:54px;margin:-27px;border-radius:50%;border:0;background:var(--alb);color:#fff;font:700 14px Fredoka,sans-serif;box-shadow:0 4px 0 #c97300;animation:pop .3s var(--ease)}
+.atp.hit{background:var(--gs);box-shadow:0 4px 0 #128a52;animation:gone .5s forwards;pointer-events:none}
+@keyframes pop{from{transform:scale(0)}}@keyframes gone{to{transform:scale(1.8);opacity:0}}
+.ovl{position:absolute;inset:auto 14px 14px 14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;pointer-events:none}
+.meter{flex:1;min-width:140px;height:18px;background:var(--card);border-radius:999px;overflow:hidden;border:2px solid var(--line)}
+.meter i{display:block;height:100%;width:0;background:var(--gs);transition:width .3s}
+.pill{background:var(--card);border-radius:999px;padding:4px 12px;font-weight:800;font-size:15px;white-space:nowrap}
+.fire .gr{animation:out 1.6s var(--ease) infinite}@keyframes out{to{transform:translate(120px,0);opacity:0}}
+.pomc,.npy{transition:filter .8s,opacity .8s}.lit .pomc{filter:drop-shadow(0 0 16px rgb(31 191 117/.9))}.lit .npy{opacity:.35}
+.mods label{display:flex;gap:10px;align-items:center}
+.bars{position:absolute;inset:20px 20px 64px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,5vw,60px);align-items:end;padding:0 6%}
+.bar{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;position:relative}
+.bar .v{font:700 clamp(26px,4vw,44px)/1 Fredoka,sans-serif}
+.col{width:100%;max-width:150px;height:calc(var(--h,0%) * .78);border-radius:18px 18px 6px 6px;transition:height 1.3s var(--ease)}
+.bar small{color:var(--mute);font-weight:700}
+.guess{position:absolute;left:4%;right:4%;border-top:3px dashed var(--y);transition:bottom .2s;pointer-events:none}
+.guess span{position:absolute;right:0;top:-30px;background:var(--y);color:#141a33;border-radius:999px;padding:1px 10px;font-weight:800;font-size:14px}
+input[type=range]{width:100%;accent-color:var(--glp);height:44px}
+.big-num{font:700 40px/1 Fredoka,sans-serif}
+.file{position:absolute;inset:0;display:grid;place-content:center;gap:14px;padding:24px;text-align:center}
+.file .big-num{font-size:clamp(40px,6vw,64px)}
+/* end */
+.end{text-align:center;display:grid;gap:12px;justify-items:center}
+.end h2{font-size:clamp(34px,5vw,56px);margin:0;line-height:1.05}
+.rank{font:600 22px Fredoka,sans-serif;background:var(--y);color:#141a33;border-radius:999px;padding:6px 20px}
+.src{display:grid;gap:10px;text-align:left;max-width:860px;width:100%;margin-top:14px}
+details{background:var(--soft);border-radius:18px;padding:2px 20px}
+summary{cursor:pointer;padding:14px 0;font-weight:800;list-style:none;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+summary::-webkit-details-marker{display:none}summary::after{content:"+";margin-left:auto;font-size:22px;color:var(--mute)}details[open] summary::after{content:"–"}
+details p{font-size:15px;overflow-wrap:anywhere;margin:0 0 14px}.note{color:var(--mute)}
+details a{color:var(--glp)}
+@media(max-width:900px){.worlds{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.stage,.title{grid-template-columns:minmax(0,1fr)}.art{min-height:330px}.title{min-height:0}.title .hero{order:-1;max-height:280px}.dots{margin-left:0}}
+@media(max-width:480px){.worlds{grid-template-columns:minmax(0,1fr)}.world svg{height:90px}.hud .chip.snd{display:none}.q{font-size:20px}.console{border-radius:22px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hud">
+  <button class="logo" id="home" aria-label="Back to the title screen">Semaglutide Quest</button>
+  <span class="badges" id="badges" aria-label="Worlds cleared"></span>
+  <span class="chip score">★ <b id="score">0</b></span>
+  <button class="chip snd" id="snd" aria-pressed="true">Sound on</button>
+</header>
+<main class="box"><div class="console" id="scr" aria-live="polite"></div></main>
+<footer>Biology Final Project by Derrick, Nelson, Avaneesh and Yatharth. Facts from four peer-reviewed papers, listed at the end.</footer>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const scr=$('#scr');let score=0,won={},stop=()=>{};
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let sound=true,ac;
+function beep(f=600,d=.09,type='sine'){if(!sound)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.07,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+const good=()=>{beep(660);setTimeout(()=>beep(990,.12),90)},bad=()=>beep(170,.22,'square');
+function add(n,el){score+=n;const s=$('#score');s.textContent=score;s.classList.remove('bump');void s.offsetWidth;s.classList.add('bump');
+if(el){const r=el.getBoundingClientRect(),f=document.createElement('span');f.className='float';f.textContent='+'+n;f.style.left=(r.left+r.width/2-20)+'px';f.style.top=(r.top-10)+'px';document.body.append(f);setTimeout(()=>f.remove(),1000)}}
+$('#snd').onclick=e=>{sound=!sound;e.target.textContent=sound?'Sound on':'Sound off';e.target.setAttribute('aria-pressed',sound)};
+
+const L=[
+{id:'dock',n:1,name:'Dock the hormone',who:'Derrick',topic:'Receptor binding',c:'var(--rec)',run:dock},
+{id:'cascade',n:2,name:'Signal cascade',who:'Nelson',topic:'Cell signaling',c:'#169c5f',run:cascade},
+{id:'lab',n:3,name:'Outrun DPP-4',who:'Avaneesh',topic:'Molecular engineering',c:'#e07b00',run:lab},
+{id:'trial',n:4,name:'Call the trial',who:'Yatharth',topic:'Clinical outcomes',c:'var(--glp)',run:trial}];
+function badges(){$('#badges').innerHTML=L.map(l=>`<i style="background:${won[l.id]?l.c:'transparent'}" class="${won[l.id]?'on':''}" title="${l.name}"></i>`).join('')}
+
+/* sprites */
+const face=(x,y,r=13,mood='')=>`<circle cx="${x}" cy="${y}" r="${r}" style="fill:var(--glp)"/><circle cx="${x-4}" cy="${y-3}" r="3.2" fill="#fff"/><circle cx="${x+5}" cy="${y-3}" r="3.2" fill="#fff"/><circle cx="${x-3.4}" cy="${y-2.6}" r="1.6" fill="#141a33"/><circle cx="${x+5.6}" cy="${y-2.6}" r="1.6" fill="#141a33"/><path d="M${x-4} ${y+4} Q${x} ${y+(mood==='sad'?1:8)} ${x+4} ${y+4}" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+const chain=(pts,r=12)=>`<polyline points="${pts.map(p=>p.join(' ')).join(' ')}" fill="none" style="stroke:var(--glp)" stroke-width="4" opacity=".45"/>`+pts.slice(1).map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="${r}" style="fill:var(--glp)"/>`).join('')+face(pts[0][0],pts[0][1],r+2);
+const scissors=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><circle cx="-11" cy="-18" r="9" fill="none" stroke="#ff5a5f" stroke-width="5"/><circle cx="11" cy="-18" r="9" fill="none" stroke="#ff5a5f" stroke-width="5"/><path d="M-6 -10 L9 30 M6 -10 L-9 30" stroke="#ff5a5f" stroke-width="6" stroke-linecap="round"/><path d="M-6 6 l5 3 M6 6 l-5 3" stroke="#141a33" stroke-width="2.5" stroke-linecap="round"/></g>`;
+const blob=(x,y,rx,ry)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#ff9f1c"/><ellipse cx="${x-rx*.3}" cy="${y-ry*.35}" rx="${rx*.35}" ry="${ry*.22}" fill="#fff" opacity=".35"/><circle cx="${x-8}" cy="${y-2}" r="3" fill="#141a33"/><circle cx="${x+8}" cy="${y-2}" r="3" fill="#141a33"/><path d="M${x-6} ${y+7} Q${x} ${y+12} ${x+6} ${y+7}" stroke="#141a33" stroke-width="2" fill="none"/>`;
+const wave=(n,x0,dx,y0,a)=>Array.from({length:n},(_,i)=>[+(x0+i*dx).toFixed(1),+(y0+a*Math.sin(i*.7)).toFixed(1)]);
+const membrane=(yT,yB,w=600)=>{let h='';for(let x=8;x<=w;x+=16)h+=`<line x1="${x}" y1="${yT+7}" x2="${x}" y2="${yB-7}" class="tail"/><circle cx="${x}" cy="${yT}" r="7" class="head"/><circle cx="${x}" cy="${yB}" r="7" class="head"/>`;return h};
+
+/* screens */
+function title(){stop();scr.innerHTML=`<section class="title"><div><h1>Semaglutide Quest</h1><p>You are GLP-1, the hormone your gut releases after a meal. Dock, signal, survive and prove yourself in a real trial, and learn how the drug in Ozempic and Wegovy works.</p><button class="big" id="play">Play</button><small>${store.get('sq-best')?'Best score: '+store.get('sq-best')+' ★ · ':''}4 worlds · about 8 minutes</small></div>
+<svg class="hero" viewBox="0 0 560 420" aria-hidden="true"><circle cx="290" cy="210" r="180" fill="var(--soft)"/><g class="bob">${chain(wave(9,120,40,200,28),17)}</g><g class="bob2">${blob(300,330,70,36)}<path d="M300 296 l10 -14 l-10 -14 l10 -14" stroke="#ff9f1c" stroke-width="5" fill="none" stroke-linecap="round"/></g><g class="bob">${scissors(470,110,1.4)}</g><text x="470" y="186" class="lab" text-anchor="middle">DPP-4, the villain</text><text x="210" y="392" class="lab" text-anchor="middle">Albumin, your bodyguard</text></svg></section>`;
+$('#play').onclick=()=>{beep(520);map()}}
+function map(){stop();const all=L.every(l=>won[l.id]);
+scr.innerHTML=`<div class="maph"><div><h2>Pick a world</h2><p>Each world is one part of the story, run by one presenter. Play them in order for the full journey.</p></div><span class="chip" style="background:var(--soft);color:var(--ink)">${Object.keys(won).length} of 4 cleared</span></div>
+<div class="worlds">${L.map(l=>`<button class="world" data-w="${l.id}" style="--c:${l.c}">${won[l.id]?`<span class="st">★ ${won[l.id]}</span>`:''}<svg viewBox="0 0 200 120" aria-hidden="true">${icon(l.id)}</svg><span class="n">World ${l.n} · ${l.who}</span><strong>${l.name}</strong><small>${l.topic}</small></button>`).join('')}</div>
+<div class="mapfoot"><button class="big" id="fin">${all?'See your final score':'Finish and see sources'}</button></div>`;
+$$('.world').forEach(b=>b.onclick=()=>{beep(520);L.find(l=>l.id===b.dataset.w).run()});$('#fin').onclick=end}
+function icon(id){if(id==='dock')return `<rect x="70" y="56" width="60" height="22" rx="6" fill="#7c5cff" opacity=".8"/><ellipse cx="100" cy="40" rx="34" ry="18" fill="#7c5cff"/>${chain([[60,100],[80,92],[100,84]],7)}`;
+if(id==='cascade')return [[60,40],[110,30],[150,60],[90,80],[140,95],[50,90]].map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${12-i}" fill="${i%2?'#1fbf75':'#ff9f1c'}"/>`).join('');
+if(id==='lab')return `<rect width="200" height="120" fill="var(--plasma)"/>${chain(wave(5,40,18,60,8),8)}${scissors(160,60,.9)}`;
+return `<rect x="45" y="30" width="44" height="78" rx="8" style="fill:var(--glp)"/><rect x="111" y="92" width="44" height="16" rx="6" style="fill:var(--line)"/>`}
+function shell(l,art){stop();scr.innerHTML=`<div class="lvtop" style="--c:${l.c}"><button class="back" id="bk">‹ Map</button><span class="tag">World ${l.n} · ${l.who}</span><h2>${l.name}</h2><span class="dots" id="dots"></span></div><div class="stage" style="--c:${l.c}"><div class="art" id="art">${art}</div><div class="side" id="side"></div></div>`;
+$('#bk').onclick=map;return [$('#art'),$('#side')]}
+function dots(n,k){$('#dots').innerHTML=Array.from({length:n},(_,i)=>`<i class="${i<k?'on':i===k?'cur':''}"></i>`).join('')}
+function flow(stages){let k=0,base=score;const n=stages.length;const go=()=>{if(k>=n)return;dots(n,k);stages[k++](go)};go();return ()=>score-base}
+function clear(l,gain,side){won[l.id]=Math.max(won[l.id]||0,gain);badges();good();setTimeout(()=>beep(1320,.2),220);
+side.innerHTML=`<p class="q">World ${l.n} cleared!</p><p>You earned <b>${gain} ★</b> here.</p><div class="opts"><button class="go" id="nx">${l.n<4?'Next world ›':'See final score ›'}</button><button class="opt" id="mp">Back to map</button></div>`;
+$('#nx').onclick=()=>l.n<4?L[l.n].run():end();$('#mp').onclick=map;$('#nx').focus()}
+
+/* quiz helpers */
+function ask(side,{q,opts,cite},next,onOk){let tries=0;
+side.innerHTML=`<p class="q">${q}</p><div class="opts">${opts.map((o,i)=>`<button class="opt" data-i="${i}">${o.t}</button>`).join('')}</div><div class="fb"></div>`;
+$$('.opt',side).forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.i],fb=$('.fb',side);
+if(o.ok){$$('.opt',side).forEach(x=>x.disabled=true);b.classList.add('ok');good();add(tries?50:100,b);onOk&&onOk();fb.innerHTML=`<p><b>${o.why}</b></p>${cite?`<cite>${cite}</cite>`:''}<button class="go">Next ›</button>`;const g=$('.go',fb);g.onclick=next;g.focus()}
+else{tries++;b.classList.add('no');b.disabled=true;bad();fb.innerHTML=`<p>${o.why||'Not quite. Try again!'}</p>`}})}
+function order(side,{q,items,why,cite},next,onOk){const sh=[...items.keys()].sort(()=>Math.random()-.5);let k=0,miss=0;
+side.innerHTML=`<p class="q">${q}</p><ol class="slots">${items.map(()=>'<li>?</li>').join('')}</ol><div class="opts">${sh.map(i=>`<button class="opt" data-i="${i}">${items[i]}</button>`).join('')}</div><div class="fb"></div>`;
+$$('.opt',side).forEach(b=>b.onclick=()=>{if(+b.dataset.i===k){const li=$$('.slots li',side)[k];li.textContent=items[k];li.classList.add('f');b.disabled=true;b.classList.add('ok');beep(500+k*120);k++;
+if(k===items.length){add(Math.max(60,200-miss*35),li);onOk&&onOk();$('.fb',side).innerHTML=`<p><b>${why}</b></p>${cite?`<cite>${cite}</cite>`:''}<button class="go">Next ›</button>`;const g=$('.go',side);g.onclick=next;g.focus()}}
+else{miss++;bad();b.classList.remove('no');void b.offsetWidth;b.classList.add('no');setTimeout(()=>b.classList.remove('no'),400)}})}
+
+/* WORLD 1: receptor */
+function dock(){const l=L[0];
+const pep=chain(wave(8,0,0,0,0).map((_,i)=>[+(300+i*46/7).toFixed(1),+(290-i*100/7).toFixed(1)]),10);
+const [art,side]=shell(l,`<svg id="dock" viewBox="0 0 600 520" role="img" aria-label="GLP-1 receptor in the cell membrane"><text x="24" y="40" class="lab">Outside the cell</text><text x="24" y="500" class="lab">Inside the cell</text>${membrane(250,330)}
+${[216,242,268,294,320,346,372].map((x,i)=>`<rect ${x===346?'id="tm6" class="mv"':''} x="${x}" y="220" width="18" height="140" rx="9" fill="#7c5cff" opacity="${i%2?1:.75}"/>`).join('')}
+<line x1="250" y1="212" x2="230" y2="224" stroke="#7c5cff" stroke-width="6" stroke-linecap="round"/>
+<g id="ecd" class="mv" style="transform-origin:15% 100%"><ellipse cx="300" cy="175" rx="66" ry="42" fill="#7c5cff"/><text x="300" y="181" text-anchor="middle" class="wt">ECD</text></g>
+<g id="pep" class="mv">${pep}<g class="tap" id="tN" tabindex="0" role="button" aria-label="N end of GLP-1"><circle class="ring" cx="300" cy="290" r="16"/><circle cx="300" cy="290" r="20" fill="transparent"/></g><g class="tap" id="tC" tabindex="0" role="button" aria-label="C end of GLP-1"><circle class="ring" cx="346" cy="190" r="14"/><circle cx="346" cy="190" r="20" fill="transparent"/></g><text x="276" y="296" text-anchor="end" style="fill:var(--glp)">N</text><text x="362" y="186" style="fill:var(--glp)">C</text></g>
+<g id="gsp" class="mv"><ellipse cx="300" cy="402" rx="52" ry="32" fill="#1fbf75"/><ellipse cx="368" cy="432" rx="34" ry="25" fill="#1fbf75" opacity=".7"/><text x="300" y="408" text-anchor="middle" class="wt">Gs</text></g>
+<text x="576" y="200" text-anchor="end" class="lab">GLP-1 receptor</text></svg>`);
+const svg=$('#dock');const tapTo=(id,label)=>{const t=$('#'+id);const f=()=>{const b=$$('.opt',side).find(b=>b.textContent.startsWith(label));b&&!b.disabled&&b.click()};t.onclick=f;t.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}};
+tapTo('tN','N end');tapTo('tC','C end');
+const got=flow([
+g=>ask(side,{q:'GLP-1 floats up to its receptor. Which end grabs the big outer domain (ECD) first? Tap an end, or pick below.',cite:'Zhang et al., 2017 (cryo-EM structure)',opts:[{t:'N end, the head',why:'The head comes second. Watch it!'},{t:'C end, the tail',ok:1,why:'Yes! The tail grips the outer domain first, like a hand on a door handle.'}]},g,()=>svg.dataset.p=1),
+g=>ask(side,{q:'Now the head swings down. Where does the N end go?',cite:'Zhang et al., 2017',opts:[{t:'Back out into the blood',why:'It stays bound. Look at the receptor again.'},{t:'Deep into the core of the receptor',ok:1,why:'Right. The head slides into the core and flips the receptor into its active shape.'},{t:'Straight into the nucleus',why:'GLP-1 never enters the cell. It works from outside.'}]},g,()=>svg.dataset.p=2),
+g=>ask(side,{q:'Inside the cell, helix 6 kinks outward and opens a pocket. Who docks there?',cite:'Zhang et al., 2017',opts:[{t:'Insulin',why:'Insulin comes much later, in World 2.'},{t:'Albumin',why:'Albumin lives in the blood. It shows up in World 3.'},{t:'The Gs protein',ok:1,why:'The stimulatory G protein (Gs) docks. The signal is now inside the cell!'}]},g,()=>svg.dataset.p=3),
+()=>clear(l,got(),side)])}
+
+/* WORLD 2: signaling */
+function cascade(){const l=L[1];
+const [art,side]=shell(l,'');let got;
+const popper=g=>{art.innerHTML=`<svg viewBox="0 0 600 520" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${membrane(30,96)}<rect x="250" y="20" width="90" height="86" rx="20" fill="color-mix(in srgb,#1fbf75 25%,transparent)" stroke="#1fbf75" stroke-width="3"/><text x="295" y="140" text-anchor="middle" class="lab">Adenylyl cyclase</text></svg><div class="ovl"><span class="pill" id="tm">20 s</span><span class="pill" id="ct">cAMP 0 / 15</span><span class="meter" aria-label="PKA activation"><i id="pk"></i></span><span class="pill">PKA</span></div>`;
+side.innerHTML=`<p class="q">Gs just switched on adenylyl cyclase.</p><p>It turns ATP into cAMP, a messenger that wakes up PKA. Tap the orange ATP bubbles to convert them. Make <b>15 cAMP in 20 seconds</b>.</p><button class="big" id="st">Start</button>`;
+$('#st').onclick=()=>{side.innerHTML=`<p class="q">Tap, tap, tap!</p><p>Each ATP you catch becomes cAMP. One active receptor can make many messengers, which is how the signal gets louder.</p>`;
+let n=0,left=20,alive=true;const spawn=setInterval(()=>{if(!alive)return;const b=document.createElement('button');b.className='atp';b.textContent='ATP';b.setAttribute('aria-label','ATP bubble');b.style.left=(10+Math.random()*80)+'%';b.style.top=(34+Math.random()*48)+'%';
+b.onclick=()=>{if(b.classList.contains('hit'))return;b.classList.add('hit');b.textContent='cAMP';n++;beep(400+n*30,.06);$('#ct').textContent=`cAMP ${n} / 15`;$('#pk').style.width=Math.min(100,n/15*100)+'%';setTimeout(()=>b.remove(),500);if(n>=15)fin()};
+art.append(b);setTimeout(()=>{if(!b.classList.contains('hit'))b.remove()},1900)},520);
+const tick=setInterval(()=>{left--;$('#tm').textContent=left+' s';if(left<=0)fin()},1000);
+function fin(){if(!alive)return;alive=false;clearInterval(spawn);clearInterval(tick);$$('.atp',art).forEach(b=>b.remove());const win=n>=15;const pts=n*10+(win?150:0);add(pts,$('#ct'));win?good():bad();
+side.innerHTML=`<p class="q">${win?'PKA is awake!':'Almost! PKA is half awake.'}</p><p>You made <b>${n} cAMP</b>. PKA (protein kinase A) now adds phosphate tags to other proteins, changing what they do.</p><cite>Zhang et al., 2017</cite><button class="go" id="gg">Next ›</button>`;$('#gg').onclick=g;$('#gg').focus()}
+stop=()=>{alive=false;clearInterval(spawn);clearInterval(tick)}}};
+const beta=()=>{art.innerHTML=`<svg id="beta" viewBox="0 0 600 520" role="img" aria-label="Pancreatic beta cell releasing insulin"><circle cx="280" cy="270" r="200" fill="color-mix(in srgb,var(--card) 70%,transparent)" stroke="var(--line)" stroke-width="4"/><text x="280" y="50" text-anchor="middle">Pancreatic beta cell</text>
+${[[60,180],[40,250],[70,320]].map(p=>`<polygon points="${p[0]-10},${p[1]-6} ${p[0]},${p[1]-12} ${p[0]+10},${p[1]-6} ${p[0]+10},${p[1]+6} ${p[0]},${p[1]+12} ${p[0]-10},${p[1]+6}" fill="var(--mute)"/>`).join('')}<text x="30" y="150" class="lab">Glucose</text>
+<rect x="160" y="300" width="230" height="50" rx="25" fill="#1fbf75"/><text x="275" y="331" text-anchor="middle" class="wt" style="font-size:15px">cAMP + PKA boost</text>
+<g>${[[380,200],[410,240],[376,268],[420,180],[440,262],[400,140]].map((p,i)=>`<circle class="gr" cx="${p[0]}" cy="${p[1]}" r="11" style="fill:var(--ink);opacity:.7;animation-delay:${i*.25}s"/>`).join('')}</g><text x="500" y="230" class="lab">Insulin</text></svg>`};
+const brain=()=>{art.innerHTML=`<svg id="brn" viewBox="0 0 600 520" role="img" aria-label="Fullness and hunger neurons in the hypothalamus"><text x="300" y="60" text-anchor="middle">Arcuate nucleus, hypothalamus</text>
+<g class="pomc tap" id="nP" tabindex="0" role="button" aria-label="POMC fullness neuron"><path d="M140 220 L96 180 M140 280 L92 316 M180 200 L176 146 M224 270 L262 292" stroke="#1fbf75" stroke-width="6" stroke-linecap="round"/><circle cx="180" cy="250" r="54" fill="#1fbf75"/><text x="180" y="256" text-anchor="middle" class="wt">POMC</text></g><text x="180" y="340" text-anchor="middle" class="lab">Fullness neuron</text>
+<g class="npy tap" id="nN" tabindex="0" role="button" aria-label="NPY hunger neuron"><path d="M470 220 L514 180 M470 280 L518 316 M430 200 L434 146" stroke="#ff5a5f" stroke-width="6" stroke-linecap="round"/><circle cx="430" cy="250" r="54" fill="#ff5a5f"/><text x="430" y="256" text-anchor="middle" class="wt">NPY</text></g><text x="430" y="340" text-anchor="middle" class="lab">Hunger neuron</text>
+<path d="M214 292 L282 398" stroke="var(--mute)" stroke-width="3"/><circle cx="305" cy="412" r="24" fill="var(--mute)"/><text x="305" y="417" text-anchor="middle" class="wt" style="font-size:12px">GABA</text><path d="M326 398 L396 300" stroke="#ff5a5f" stroke-width="3" stroke-dasharray="6 6"/><path d="M386 292 L408 308" stroke="#ff5a5f" stroke-width="4"/></svg>`;
+[['nP','Fullness'],['nN','Hunger']].forEach(([id,t])=>{const n=$('#'+id),f=()=>{const b=$$('.opt',side).find(b=>b.textContent.startsWith(t));b&&!b.disabled&&b.click()};n.onclick=f;n.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}})};
+got=flow([popper,
+g=>{beta();order(side,{q:'Put the insulin-release steps in order.',items:['Glucose makes ATP','ATP closes K⁺ channels','Ca²⁺ flows in','Insulin is released'],why:'Perfect chain. cAMP and PKA turbo-charge that last step.'},g,()=>$('#beta').classList.add('fire'))},
+g=>ask(side,{q:'Blood sugar is LOW. Should GLP-1 signaling still pump out insulin?',opts:[{t:'Yes, always',why:'That would crash blood sugar even lower. Try again.'},{t:'No. It only boosts insulin when glucose is high',ok:1,why:'Exactly. The effect is glucose dependent, which makes it safer.'}]},g),
+g=>{brain();ask(side,{q:'In the brain, which neuron do GLP-1 drugs switch ON? Tap it.',cite:'Secher et al., 2014, with liraglutide in mice and rats',opts:[{t:'Hunger neuron (NPY)',why:'That one gets quieted, not switched on.'},{t:'Fullness neuron (POMC)',ok:1,why:'Yes! Fullness neurons fire directly. Hunger neurons are quieted indirectly, through GABA.'}]},g,()=>$('#brn').classList.add('lit'))},
+()=>clear(l,got(),side)])}
+
+/* WORLD 3: engineering */
+function runner(cv,sema,hud,onEnd){const ctx=cv.getContext('2d');let W=0,H=0;
+const size=()=>{const d=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)};size();const ro=new ResizeObserver(size);ro.observe(cv);
+const X=120;let py=H/2,ty=H/2,obs=[],t0=performance.now(),last=t0,sp=0,alive=true,stars=0,blocks=0,raf;const dur=sema?20000:9000;
+const rbc=Array.from({length:9},()=>({x:Math.random()*W,y:Math.random()*H,r:18+Math.random()*16,v:.03+Math.random()*.04}));
+cv.onpointermove=cv.onpointerdown=e=>{const r=cv.getBoundingClientRect();ty=e.clientY-r.top};
+const kd=e=>{if(e.key==='ArrowUp'){ty-=46;e.preventDefault()}else if(e.key==='ArrowDown'){ty+=46;e.preventDefault()}};addEventListener('keydown',kd);
+const col=v=>{const d=document.createElement('i');cv.parentNode.append(d);d.style.color=`var(${v})`;const c=getComputedStyle(d).color;d.remove();return c};const glp=col('--glp'),plasma=col('--plasma');
+function end(why){if(!alive)return;alive=false;cancelAnimationFrame(raf);ro.disconnect();removeEventListener('keydown',kd);onEnd({why,stars,blocks})}
+function frame(now){if(!alive)return;const dt=Math.min(50,now-last),el=now-t0;last=now;ty=Math.max(30,Math.min(H-30,ty));py+=(ty-py)*.16;
+sp-=dt;if(sp<=0){sp=sema?480:Math.max(260,620-el*.05);obs.push({x:W+30,y:30+Math.random()*(H-60),k:Math.random()<.3?'s':'c',vx:-(.18+Math.random()*.08+(sema?0:el/60000))*Math.max(1,W/700),vy:0})}
+ctx.fillStyle=plasma;ctx.fillRect(0,0,W,H);
+for(const c of rbc){c.x-=c.v*dt;if(c.x<-40)c.x=W+40;ctx.fillStyle='rgba(255,90,95,.16)';ctx.beginPath();ctx.ellipse(c.x,c.y,c.r,c.r*.6,0,0,7);ctx.fill()}
+for(const o of obs){o.x+=o.vx*dt;o.y+=o.vy*dt;const d=Math.hypot(o.x-X,o.y-py);
+if(!o.hit&&d<(sema&&o.k==='c'?44:28)){o.hit=1;if(o.k==='s'){stars++;o.gone=1;beep(880,.06)}else if(sema){blocks++;o.vx=.35;o.vy=(o.y<py?-.3:.3);o.blk=500;beep(1200,.05,'triangle')}else{end('cut');return}}
+if(o.k==='s'){ctx.fillStyle='#7c5cff';ctx.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?7:15;ctx.lineTo(o.x+r*Math.cos(a),o.y+r*Math.sin(a))}ctx.fill()}
+else{ctx.strokeStyle='#ff5a5f';ctx.lineWidth=5;ctx.lineCap='round';const s=Math.sin(now/120)*4;ctx.beginPath();ctx.arc(o.x-9,o.y-14,8,0,7);ctx.stroke();ctx.beginPath();ctx.arc(o.x+9,o.y-14,8,0,7);ctx.stroke();ctx.beginPath();ctx.moveTo(o.x-5,o.y-7);ctx.lineTo(o.x+8+s,o.y+22);ctx.moveTo(o.x+5,o.y-7);ctx.lineTo(o.x-8-s,o.y+22);ctx.stroke();
+if(o.blk>0){o.blk-=dt;ctx.fillStyle='#141a33';ctx.font='700 14px Fredoka,sans-serif';ctx.fillText('Blocked!',o.x-24,o.y-30)}}}
+obs=obs.filter(o=>!o.gone&&o.x>-50&&o.x<W+60);
+if(sema){ctx.strokeStyle='#ff9f1c';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(X-20,py+6);ctx.lineTo(X-28,py+16);ctx.lineTo(X-20,py+24);ctx.stroke();ctx.fillStyle='#ff9f1c';ctx.beginPath();ctx.ellipse(X-32,py+40,40,20,0,0,7);ctx.fill();ctx.strokeStyle='rgba(31,191,117,.5)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(X,py,42,0,7);ctx.stroke()}
+for(let i=5;i>=0;i--){const x=X-i*20,y=py+Math.sin(now/180+i)*6;ctx.fillStyle=glp;ctx.beginPath();ctx.arc(x,y,i?10:14,0,7);ctx.fill();if(sema&&i===1){ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke()}}
+ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(X-4,py-3,3.4,0,7);ctx.arc(X+5,py-3,3.4,0,7);ctx.fill();ctx.fillStyle='#141a33';ctx.beginPath();ctx.arc(X-3,py-3,1.7,0,7);ctx.arc(X+6,py-3,1.7,0,7);ctx.fill();
+const f=Math.min(1,el/dur);hud.textContent=sema?`Day ${(f*7).toFixed(1)} of 7 · ★ ${stars}`:`${Math.floor(f*2)}:${String(Math.floor(f*120)%60).padStart(2,'0')} min · ★ ${stars}`;
+if(el>=dur){end(sema?'week':'time');return}raf=requestAnimationFrame(frame)}
+raf=requestAnimationFrame(frame);return ()=>end('quit')}
+function lab(){const l=L[2];const [art,side]=shell(l,'');let got;
+const run=(sema,g)=>{art.innerHTML=`<canvas aria-label="Bloodstream runner game: move up and down to collect purple receptor stars and dodge red DPP-4 scissors"></canvas><div class="ovl" style="inset:14px 14px auto auto"><span class="pill" id="clk"></span></div>`;
+side.innerHTML=sema?`<p class="q">Run 2: semaglutide</p><p>Same bloodstream, upgraded molecule. Survive a full week. Scissors will still come at you.</p><button class="big" id="st">Start run</button>`:`<p class="q">Run 1: natural GLP-1</p><p>Move with your mouse, finger or the ↑ ↓ keys. Grab purple receptor stars and dodge the DPP-4 scissors. How long can you last?</p><button class="big" id="st">Start run</button>`;
+$('#st').onclick=()=>{side.innerHTML=`<p class="q">${sema?'Ride it out!':'Dodge!'}</p><p>${sema?'Your Aib shield bounces scissors away, and albumin keeps you in the blood.':'DPP-4 is everywhere in the blood.'}</p>`;$('canvas',art).focus();
+stop=runner($('canvas',art),sema,$('#clk'),r=>{stop=()=>{};const pts=r.stars*25+(sema?300:0);add(pts,$('#clk'));sema?good():bad();
+side.innerHTML=sema?`<p class="q">A full week!</p><p>You bounced <b>${r.blocks}</b> DPP-4 attacks and grabbed <b>${r.stars}</b> stars. Semaglutide lasts about <b>1 week</b>, so it is a once-a-week shot.</p><cite>Lau et al., 2015</cite><button class="go" id="gg">Next ›</button>`
+:`<p class="q">${r.why==='cut'?'Snip!':'Time is up!'}</p><p>${r.why==='cut'?'DPP-4 cut you right after position 8.':'Even a perfect dodger cannot beat DPP-4 for long.'} Natural GLP-1 lasts only <b>about 2 minutes</b> in the blood, far too short for a drug.</p><cite>Lau et al., 2015</cite><button class="go" id="gg">Upgrade the molecule ›</button>`;$('#gg').onclick=g;$('#gg').focus()})}};
+const M=[{t:'Position 8: alanine → Aib',ok:1,p:8,why:'DPP-4 can no longer cut here.'},{t:'Double the chain length',why:'A longer chain would not stop DPP-4 and might not fit the receptor.'},{t:'Position 34: lysine → arginine',ok:1,p:34,why:'Now the fatty acid can only attach at lysine 26.'},{t:'Cut off the N end',why:'The N end switches the receptor on. Remember World 1?'},{t:'Position 26: add a C18 fatty acid',ok:1,p:26,why:'It grips albumin, so the kidneys clear the drug slowly.'},{t:'Coat it in sugar',why:'Not one of semaglutide’s changes.'}];
+const draw=sel=>{const P={};for(let i=0;i<31;i++)P[i+7]=[44+i*17.2,230+26*Math.sin(i*.5)];const has=p=>sel.some(m=>M[m].ok&&M[m].p===p);
+art.innerHTML=`<svg viewBox="0 0 600 520" role="img" aria-label="GLP-1 chain, positions 7 to 37, showing chosen changes"><text x="24" y="40" class="lab">GLP-1 chain, positions 7 to 37</text>
+${has(26)?`<path d="M${P[26][0]} ${P[26][1]+10} l10 16 l-10 16 l10 16 l-10 16 l10 16 l-10 16" stroke="#ff9f1c" stroke-width="5" fill="none" stroke-linecap="round"/>${blob(P[26][0],P[26][1]+150,110,48)}<text x="${P[26][0]}" y="${P[26][1]+226}" text-anchor="middle" class="lab">Albumin hitches a ride</text>`:''}
+<polyline points="${Object.values(P).map(p=>p.join(' ')).join(' ')}" fill="none" style="stroke:var(--glp)" stroke-width="3" opacity=".5"/>
+${Object.entries(P).map(([k,p])=>`<circle cx="${p[0]}" cy="${p[1]}" r="7.6" style="fill:${has(+k)&&+k!==26?'var(--card)':'var(--glp)'};stroke:var(--glp);stroke-width:3"/>`).join('')}
+${[8,26,34].map(k=>`<text x="${P[k][0]}" y="${P[k][1]-20}" text-anchor="middle" class="lab">${has(k)?{8:'Aib',26:'Lys26 +',34:'Arg'}[k]:k}</text>`).join('')}
+${has(8)?'':`<g transform="translate(0 0)">${scissors(P[8][0]+8,P[8][1]-70,1)}</g>`}</svg>`};
+const modlab=g=>{let sel=[],tries=0;draw(sel);
+side.innerHTML=`<p class="q">Mod lab: pick the 3 real changes that turned GLP-1 into semaglutide.</p><div class="opts">${M.map((m,i)=>`<button class="opt" data-i="${i}" aria-pressed="false">${m.t}</button>`).join('')}</div><button class="go" id="bd" disabled>Build it (0/3)</button><div class="fb"></div>`;
+$$('.opt',side).forEach(b=>b.onclick=()=>{const i=+b.dataset.i;sel=sel.includes(i)?sel.filter(x=>x!==i):sel.length<3?[...sel,i]:sel;$$('.opt',side).forEach(x=>{const on=sel.includes(+x.dataset.i);x.classList.toggle('pick',on);x.setAttribute('aria-pressed',on)});beep(500);$('#bd').textContent=`Build it (${sel.length}/3)`;$('#bd').disabled=sel.length<3;draw(sel)});
+$('#bd').onclick=()=>{const bads=sel.filter(i=>!M[i].ok);if(!bads.length){$$('.opt',side).forEach(x=>{x.disabled=true;if(sel.includes(+x.dataset.i))x.classList.add('ok')});good();add(tries?150:300,$('#bd'));$('#bd').remove();
+$('.fb',side).innerHTML=`<p><b>Semaglutide built!</b></p>${sel.map(i=>`<p>${M[i].t}: ${M[i].why}</p>`).join('')}<cite>Lau et al., 2015</cite><button class="go" id="gg">Test it in the blood ›</button>`;$('#gg').onclick=g;$('#gg').focus()}
+else{tries++;bad();bads.forEach(i=>{const x=$(`.opt[data-i="${i}"]`,side);x.classList.add('no');x.disabled=true});sel=sel.filter(i=>M[i].ok);$$('.opt',side).forEach(x=>x.classList.toggle('pick',sel.includes(+x.dataset.i)));$('#bd').textContent=`Build it (${sel.length}/3)`;$('#bd').disabled=true;draw(sel);$('.fb',side).innerHTML=bads.map(i=>`<p>✗ ${M[i].t}: ${M[i].why}</p>`).join('')}}};
+got=flow([g=>run(false,g),modlab,g=>run(true,g),()=>clear(l,got(),side)])}
+
+/* WORLD 4: trial */
+function trial(){const l=L[3];const [art,side]=shell(l,'');let got;
+const guess=(cfg,g)=>{art.innerHTML=`<div class="bars"><div class="bar"><span class="v" id="vs">?</span><div class="col" id="cs" style="background:var(--glp)"></div><small>Semaglutide</small></div><div class="bar"><span class="v" id="vp">?</span><div class="col" id="cp" style="background:var(--line)"></div><small>Placebo</small></div><div class="guess" id="gl"><span id="gv"></span></div></div><div class="ovl"><span class="pill">${cfg.axis}</span></div>`;
+side.innerHTML=`<p class="q">${cfg.q}</p><p>${cfg.sub}</p><div class="big-num" id="gn"></div><input type="range" id="rg" min="0" max="${cfg.max}" step="${cfg.step}" value="${cfg.start}" aria-label="Your guess in percent"><button class="big" id="lk">Lock it in</button>`;
+const rg=$('#rg'),upd=()=>{const v=+rg.value;$('#gn').textContent=v+'%';$('#gv').textContent='You: '+v+'%';const br=$('.bars',art).getBoundingClientRect(),cr=$('#cs').getBoundingClientRect();$('#gl').style.bottom=(br.bottom-cr.bottom+v/cfg.max*.78*br.height)+'px'};rg.oninput=upd;upd();
+$('#lk').onclick=()=>{const v=+rg.value;rg.disabled=true;$('#cs').style.setProperty('--h',cfg.s/cfg.max*100+'%');$('#cp').style.setProperty('--h',cfg.p/cfg.max*100+'%');$('#vs').textContent=cfg.s+'%';$('#vp').textContent=cfg.p+'%';
+const off=Math.abs(v-cfg.s),pts=Math.max(0,Math.round(150-off*cfg.k));setTimeout(()=>{add(pts,$('#vs'));pts>90?good():beep(440)},900);
+side.innerHTML=`<p class="q">${off<=cfg.close?'Bullseye!':off<=cfg.close*3?'Close!':'Surprised?'}</p><p>You guessed <b>${v}%</b>. The real answer: <b>${cfg.s}%</b> on semaglutide vs <b>${cfg.p}%</b> on placebo, ${cfg.u}.</p><cite>Wilding et al., 2021</cite><button class="go" id="gg">Next ›</button>`;$('#gg').onclick=g;$('#gg').focus()}};
+const file=()=>{art.innerHTML=`<div class="file"><small class="lab" style="color:var(--mute)">STEP 1 trial file</small><div class="big-num" style="color:var(--glp)">1,961 adults</div><div class="f" style="font-size:22px">68 weeks · weekly shot or placebo</div><p style="color:var(--mute);margin:0">Read the fine print. True or false?</p></div>`};
+const tf=(q,ok,why)=>g=>ask(side,{q,cite:'Wilding et al., 2021',opts:[{t:'True',ok:ok,why:ok?why:'Nope, check the file again.'},{t:'False',ok:!ok,why:ok?'Actually, it is true.':why}]},g);
+got=flow([
+g=>guess({q:'The STEP 1 trial followed 1,961 adults for 68 weeks. How much body weight did the semaglutide group lose on average?',sub:'Drag to guess, then lock it in.',max:30,step:.5,start:5,s:14.9,p:2.4,k:10,close:1,axis:'Average weight lost',u:'average body weight lost after 68 weeks'},g),
+g=>guess({q:'Harder: what share of people on semaglutide lost 15% or more of their body weight?',sub:'Drag to guess.',max:100,step:1,start:20,s:50.5,p:4.9,k:3,close:4,axis:'People who lost 15% or more',u:'of people losing at least 15% of their weight'},g),
+g=>{file();tf('The most common side effects were in the gut.',true,'True. Stomach problems led the list, usually mild to moderate.')(g)},
+tf('Patients started on the full 2.4 mg dose right away.',false,'False. The dose climbed every 4 weeks, from 0.25 mg up to 2.4 mg by week 17.'),
+tf('Only the semaglutide group got diet and exercise counseling.',false,'False. Both groups got it, so the drug is not a solo fix.'),
+tf('Novo Nordisk, the company that makes the drug, funded the trial.',true,'True. Worth keeping in mind when you read the results.'),
+()=>clear(l,got(),side)])}
+
+/* finale */
+const SRC=[['Zhang et al., 2017','World 1 · Derrick','var(--rec)','Zhang, Y., Sun, B., Feng, D., Hu, H., Chu, M., Qu, Q., Tarrasch, J. T., Li, S., Sun Kobilka, T., Kobilka, B. K., &amp; Skiniotis, G. (2017). Cryo-EM structure of the activated GLP-1 receptor in complex with a G protein. <i>Nature, 546</i>(7657), 248–253.','https://doi.org/10.1038/nature22394',''],
+['Secher et al., 2014','World 2 · Nelson','#169c5f','Secher, A., Jelsing, J., Baquero, A. F., Hecksher-Sørensen, J., Cowley, M. A., Dalbøge, L. S., Hansen, G., Grove, K. L., Pyke, C., Raun, K., Schäffer, L., Tang-Christensen, M., Verma, S., Witgen, B. M., Vrang, N., &amp; Knudsen, L. B. (2014). The arcuate nucleus mediates GLP-1 receptor agonist liraglutide-dependent weight loss. <i>Journal of Clinical Investigation, 124</i>(10), 4473–4488.','https://doi.org/10.1172/JCI75276','Animal study of liraglutide, a related GLP-1 drug. Several authors work for Novo Nordisk.'],
+['Lau et al., 2015','World 3 · Avaneesh','#e07b00','Lau, J., Bloch, P., Schäffer, L., Pettersson, I., Spetzler, J., Kofoed, J., Madsen, K., Knudsen, L. B., McGuire, J., Steensgaard, D. B., Strauss, H. M., Gram, D. X., Knudsen, S. M., Nielsen, F. S., Thygesen, P., Reedtz-Runge, S., &amp; Kruse, T. (2015). Discovery of the once-weekly glucagon-like peptide-1 (GLP-1) analogue semaglutide. <i>Journal of Medicinal Chemistry, 58</i>(18), 7370–7380.','https://doi.org/10.1021/acs.jmedchem.5b00726','Written by scientists at Novo Nordisk, the company that sells semaglutide.'],
+['Wilding et al., 2021','World 4 · Yatharth','var(--glp)','Wilding, J. P. H., Batterham, R. L., Calanna, S., Davies, M., Van Gaal, L. F., Lingvay, I., McGowan, B. M., Rosenstock, J., Tran, M. T. D., Wadden, T. A., Wharton, S., Yokote, K., Zeuthen, N., &amp; Kushner, R. F. (2021). Once-weekly semaglutide in adults with overweight or obesity. <i>New England Journal of Medicine, 384</i>(11), 989–1002.','https://doi.org/10.1056/NEJMoa2032183','Funded by Novo Nordisk.']];
+function end(){stop();const best=Math.max(score,store.get('sq-best')||0);store.set('sq-best',best);const n=Object.keys(won).length;
+const rank=score>=2200?'Principal investigator':score>=1500?'Postdoc':score>=800?'Research tech':'Lab intern';
+scr.innerHTML=`<section class="end"><svg viewBox="0 0 300 120" width="300" aria-hidden="true"><g class="bob">${chain(wave(7,40,34,60,14),13)}</g>${blob(250,86,40,22)}</svg><h2>${score} ★</h2><span class="rank">${rank}</span><p style="color:var(--mute);margin:0">${n} of 4 worlds cleared · best ${best} ★</p>
+<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="big" id="again">Play again</button><button class="go" id="mp" style="margin:0">Back to map</button></div>
+<div class="src"><h3 style="margin:10px 0 0;font-size:26px">Works cited</h3>${SRC.map(s=>`<details><summary>${s[0]} <span class="tag" style="background:${s[2]}">${s[1]}</span></summary><p>${s[3]} <a href="${s[4]}">${s[4]}</a></p>${s[5]?`<p class="note">${s[5]}</p>`:''}</details>`).join('')}</div></section>`;
+$('#again').onclick=()=>{score=0;won={};$('#score').textContent=0;badges();L[0].run()};$('#mp').onclick=map}
+$('#home').onclick=title;
+badges();title();
+}
+</script>
+</body>
+</html>

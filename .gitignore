@@ -1,0 +1,5 @@
+game/build/
+__pycache__/
+.best
+.vercel
+.venv/

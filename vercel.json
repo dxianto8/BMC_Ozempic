@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "pip3 install pygbag==0.9.3",
+  "buildCommand": "python3 -m pygbag --build game",
+  "outputDirectory": "game/build/web"
+}
